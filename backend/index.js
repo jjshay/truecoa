@@ -2663,6 +2663,23 @@ app.post('/api/authenticate', async (req, res) => {
  * @example
  * GET /api/verify/290745
  */
+const {loadDirectory} = require('./registry-data');
+app.use('/registry', express.static(require('path').join(__dirname,'registry')));
+let registryCache, registryPending;
+app.get('/registry-data.json', async (req,res) => {
+  try {
+    if (!registryCache || Date.now()-Date.parse(registryCache.updated)>300000) {
+      registryPending ||= loadDirectory(sheets,SPREADSHEET_ID,SHEET_NAME)
+        .then(data => registryCache=data).finally(()=>{registryPending=null});
+      await registryPending;
+    }
+    res.json(registryCache);
+  } catch(err) {
+    if(registryCache) return res.json(registryCache);
+    res.status(503).json({error:'Registry temporarily unavailable'});
+  }
+});
+
 app.get('/api/verify/:coaCode', async (req, res) => {
   try {
     const { coaCode } = req.params;

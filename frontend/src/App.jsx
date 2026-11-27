@@ -1,3 +1,4 @@
+import SheetIntake from './SheetIntake'
 import { useState, useEffect, useRef } from 'react'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
@@ -1795,6 +1796,7 @@ function App() {
           <img src="/logo-white.png" alt="TrueCOA" className="logo-image" />
         </div>
         <nav className="top-nav" aria-label="TrueCOA tools">
+          <a href={API_URL + "/registry/"}>Public registry</a>
           <button className={mode === 'verify' ? 'active' : ''} onClick={() => switchMode('verify')}>Verify</button>
           <button className={mode === 'create' ? 'active' : ''} onClick={() => switchMode('create')}>Create COA</button>
           <button className={mode === 'curation' ? 'active' : ''} onClick={() => switchMode('curation')}>Curation</button>
@@ -1905,6 +1907,7 @@ function App() {
             <h1>Create COA</h1>
             <p className="subtitle">Enter the work details once, then issue the public COA, printable certificate, ScoreDetect timestamp, and Polygon NFT together.</p>
 
+            <SheetIntake onLoad={fields=>{setCreateForm({...DEFAULT_CREATE_FORM,...fields});setImageUpload({status:"idle",message:""});setCreateResult(null);setCreateError(null)}} />
             <section className="issuance-overview" aria-label="COA issuance outputs">
               <div>
                 <span className="field-label">Issuance package</span>
